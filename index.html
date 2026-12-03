@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ Rojas | Link Page</title>
+<style>
+  :root{
+    --bg:#0b0b0f;
+    --bg2:#121016;
+    --pink:#ff2fb0;
+    --purple:#7b2ff7;
+    --cyan:#39ffb0;
+    --orange:#ffb020;
+    --text:#f3f1f7;
+    --muted:#a9a3b5;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  body{
+    position:relative;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 0%, rgba(123,47,247,.25), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 85% 10%, rgba(255,47,176,.22), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 100%, rgba(57,255,176,.10), transparent 60%),
+      var(--bg);
+    display:flex;
+    justify-content:center;
+    padding:48px 16px 80px;
+  }
+
+  /* ---------- ambient motion layer: slow drifting glows, standing in for
+       Savannah's humid, lantern-lit night air behind the club-neon palette ---------- */
+
+  .ambient{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:.55;
+    will-change:transform;
+  }
+
+  .blob-amber{
+    width:360px;height:360px;
+    top:-80px;left:-60px;
+    background:radial-gradient(circle, rgba(255,176,32,.35), transparent 70%);
+    animation:drift1 22s ease-in-out infinite alternate;
+  }
+
+  .blob-pink{
+    width:320px;height:320px;
+    top:10%;right:-80px;
+    background:radial-gradient(circle, rgba(255,47,176,.30), transparent 70%);
+    animation:drift2 26s ease-in-out infinite alternate;
+  }
+
+  .blob-cyan{
+    width:300px;height:300px;
+    bottom:-60px;left:12%;
+    background:radial-gradient(circle, rgba(57,255,176,.22), transparent 70%);
+    animation:drift3 30s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift1{
+    0%{transform:translate(0,0) scale(1);}
+    100%{transform:translate(40px,50px) scale(1.15);}
+  }
+  @keyframes drift2{
+    0%{transform:translate(0,0) scale(1);}
+    100%{transform:translate(-50px,30px) scale(1.1);}
+  }
+  @keyframes drift3{
+    0%{transform:translate(0,0) scale(1);}
+    100%{transform:translate(30px,-35px) scale(1.12);}
+  }
+
+  /* faint humid haze drifting across the whole page, like night air off the river */
+  .haze{
+    position:fixed;
+    inset:-10% -10%;
+    z-index:0;
+    pointer-events:none;
+    background:linear-gradient(120deg, transparent 20%, rgba(255,176,32,.05) 45%, transparent 65%);
+    background-size:250% 250%;
+    animation:hazeMove 24s ease-in-out infinite;
+    mix-blend-mode:screen;
+  }
+
+  @keyframes hazeMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+
+  /* fireflies — small drifting specks, a nod to warm Savannah summer nights out */
+  .fireflies{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+
+  .firefly{
+    position:absolute;
+    bottom:-10px;
+    width:3px;height:3px;
+    border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 6px 2px rgba(255,176,32,.8);
+    opacity:0;
+    animation:rise linear infinite;
+  }
+
+  @keyframes rise{
+    0%{opacity:0; transform:translateY(0) translateX(0);}
+    8%{opacity:.9;}
+    90%{opacity:.5;}
+    100%{opacity:0; transform:translateY(-640px) translateX(20px);}
+  }
+
+  .firefly:nth-child(1){left:8%; animation-duration:16s; animation-delay:0s;}
+  .firefly:nth-child(2){left:22%; animation-duration:20s; animation-delay:3s; background:var(--pink); box-shadow:0 0 6px 2px rgba(255,47,176,.8);}
+  .firefly:nth-child(3){left:38%; animation-duration:18s; animation-delay:6s;}
+  .firefly:nth-child(4){left:55%; animation-duration:22s; animation-delay:1.5s; background:var(--cyan); box-shadow:0 0 6px 2px rgba(57,255,176,.8);}
+  .firefly:nth-child(5){left:70%; animation-duration:17s; animation-delay:5s;}
+  .firefly:nth-child(6){left:84%; animation-duration:21s; animation-delay:8s; background:var(--pink); box-shadow:0 0 6px 2px rgba(255,47,176,.8);}
+  .firefly:nth-child(7){left:92%; animation-duration:19s; animation-delay:2.5s;}
+  .firefly:nth-child(8){left:14%; animation-duration:24s; animation-delay:10s; background:var(--cyan); box-shadow:0 0 6px 2px rgba(57,255,176,.8);}
+
+  .page{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:460px;
+  }
+
+  /* entrance stagger — each section fades/slides up on load */
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .page > *{
+    animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  .page > *:nth-child(1){animation-delay:.02s;}
+  .page > *:nth-child(2){animation-delay:.10s;}
+  .page > *:nth-child(3){animation-delay:.18s;}
+  .page > *:nth-child(4){animation-delay:.26s;}
+  .page > *:nth-child(5){animation-delay:.34s;}
+  .page > *:nth-child(6){animation-delay:.40s;}
+  .page > *:nth-child(7){animation-delay:.46s;}
+  .page > *:nth-child(8){animation-delay:.52s;}
+  .page > *:nth-child(9){animation-delay:.60s;}
+  .page > *:nth-child(10){animation-delay:.68s;}
+
+  /* ---------- header ---------- */
+
+  .avatar-wrap{
+    width:112px;
+    height:112px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    padding:4px;
+    background:conic-gradient(from 140deg, var(--pink), var(--purple), var(--cyan), var(--pink));
+    animation-name:fadeUp, spin;
+    animation-duration:.7s, 7s;
+    animation-timing-function:cubic-bezier(.2,.8,.2,1), linear;
+    animation-iteration-count:1, infinite;
+    animation-delay:.02s, .02s;
+    animation-fill-mode:both, none;
+  }
+
+  @keyframes spin{
+    from{filter:hue-rotate(0deg);}
+    to{filter:hue-rotate(360deg);}
+  }
+
+  .avatar{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), transparent 45%),
+      linear-gradient(145deg, #1a1420, #0b0b0f 70%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:38px;
+    border:3px solid var(--bg);
+  }
+
+  .namelock{
+    text-align:center;
+    margin:0 0 4px;
+  }
+
+  .namelock h1{
+    margin:0;
+    font-family:'Arial Narrow',Arial,sans-serif;
+    font-weight:900;
+    font-style:italic;
+    font-size:42px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    line-height:1;
+    background:linear-gradient(100deg, var(--pink), var(--purple) 35%, var(--cyan) 55%, var(--pink) 80%);
+    background-size:220% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 14px rgba(255,47,176,.35));
+    text-shadow: 0 0 1px rgba(255,255,255,.08);
+    animation:shimmer 6s linear infinite;
+  }
+
+  @keyframes shimmer{
+    0%{background-position:0% 50%;}
+    100%{background-position:220% 50%;}
+  }
+
+  .namelock .glitch-sub{
+    display:block;
+    font-size:11px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--cyan);
+    font-weight:700;
+    margin-top:2px;
+    opacity:.85;
+  }
+
+  .tagline{
+    text-align:center;
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.55;
+    margin:14px auto 22px;
+    max-width:340px;
+  }
+
+  .tagline b{color:var(--text);font-weight:600;}
+
+  .flag{font-size:13px;}
+
+  /* ---------- current gig ---------- */
+
+  .gig-card{
+    position:relative;
+    border-radius:16px;
+    padding:2px;
+    margin-bottom:22px;
+    background:linear-gradient(120deg, var(--orange), var(--pink) 60%, var(--purple));
+    background-size:200% auto;
+    animation:gigGlow 5s ease-in-out infinite;
+  }
+
+  @keyframes gigGlow{
+    0%,100%{background-position:0% 50%; box-shadow:0 0 0 rgba(255,176,32,0);}
+    50%{background-position:100% 50%; box-shadow:0 0 18px rgba(255,176,32,.25);}
+  }
+
+  .gig-card-inner{
+    border-radius:14px;
+    background:var(--bg2);
+    padding:16px 18px;
+  }
+
+  .gig-eyebrow{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--orange);
+    margin-bottom:8px;
+  }
+
+  .gig-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 8px var(--orange);
+    animation:pulse 1.6s infinite;
+  }
+
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.35;}
+  }
+
+  .gig-title{
+    font-weight:800;
+    font-size:17px;
+    margin:0 0 3px;
+  }
+
+  .gig-meta{
+    color:var(--muted);
+    font-size:12.5px;
+    margin:0 0 12px;
+  }
+
+  .gig-cta{
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.3px;
+    color:#1a0b14;
+    background:var(--orange);
+    border-radius:9px;
+    padding:10px 14px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+
+  .gig-cta:hover{
+    transform:translateY(-1px);
+    box-shadow:0 4px 16px rgba(255,176,32,.35);
+  }
+
+  /* ---------- residencies ---------- */
+
+  .section-label{
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 2px 10px;
+  }
+
+  .residencies{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-bottom:24px;
+  }
+
+  .res-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:12px;
+    padding:11px 14px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+
+  .res-row:hover{
+    border-color:rgba(255,255,255,.18);
+    background:rgba(255,255,255,.05);
+  }
+
+  .res-venue{
+    font-size:14px;
+    font-weight:700;
+  }
+
+  .res-badge{
+    flex-shrink:0;
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:999px;
+  }
+
+  .badge-pink{background:rgba(255,47,176,.16); color:var(--pink); border:1px solid rgba(255,47,176,.4);}
+  .badge-purple{background:rgba(123,47,247,.18); color:#c79bff; border:1px solid rgba(123,47,247,.45);}
+
+  /* ---------- links ---------- */
+
+  .links{
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+    margin-bottom:28px;
+  }
+
+  .link-row{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    text-decoration:none;
+    color:var(--text);
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:13px;
+    padding:14px 16px;
+    transition:border-color .15s ease, transform .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+
+  .link-row:hover{
+    border-color:rgba(255,255,255,.22);
+    background:rgba(255,255,255,.06);
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(0,0,0,.35);
+  }
+
+  .link-row:hover .link-icon{
+    transform:scale(1.08);
+    box-shadow:0 0 16px rgba(255,255,255,.18);
+  }
+
+  .link-icon{
+    width:36px;height:36px;
+    flex-shrink:0;
+    border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+
+  .icon-mixes{background:linear-gradient(135deg,#ff6a00,#ff2fb0);}
+  .icon-book{background:linear-gradient(135deg,#7b2ff7,#39a0ff);}
+  .icon-tiktok{background:linear-gradient(135deg,#111,#39ffb0);}
+  .icon-sc{background:linear-gradient(135deg,#ff7a00,#ffb020);}
+
+  .link-text{flex:1;}
+
+  .link-title{font-size:14.5px;font-weight:700;}
+  .link-sub{font-size:11.5px;color:var(--muted);margin-top:1px;}
+
+  .link-arrow{color:var(--muted);font-size:15px; transition:transform .15s ease;}
+  .link-row:hover .link-arrow{transform:translateX(3px); color:var(--text);}
+
+  /* ---------- range of motion aside ---------- */
+
+  .aside{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:rgba(255,255,255,.025);
+    border:1px dashed rgba(255,255,255,.15);
+    border-radius:13px;
+    padding:12px 14px;
+    margin-bottom:22px;
+  }
+
+  .aside-emoji{font-size:20px;}
+
+  .aside p{
+    margin:0;
+    font-size:11.5px;
+    line-height:1.5;
+    color:var(--muted);
+  }
+
+  .aside b{color:var(--text);}
+
+  /* ---------- footer / mossy-oak divider ----------
+       a faint, slow-swaying nod to Savannah's oak-and-moss squares —
+       kept as a thin line-art accent, not a postcard graphic */
+
+  .moss-divider{
+    display:flex;
+    justify-content:center;
+    margin:4px 0 10px;
+    opacity:.35;
+  }
+
+  .moss-divider svg{
+    width:120px;
+    height:26px;
+    transform-origin:50% 0%;
+    animation:sway 6s ease-in-out infinite;
+  }
+
+  @keyframes sway{
+    0%,100%{transform:rotate(-1.5deg);}
+    50%{transform:rotate(1.5deg);}
+  }
+
+  footer{
+    text-align:center;
+    color:#4d4759;
+    font-size:11px;
+    letter-spacing:.5px;
+    margin-top:2px;
+  }
+
+  footer span{color:var(--pink);}
+
+  /* concept watermark — remove on real build */
+  .concept-tag{
+    position:fixed;
+    top:10px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(255,176,32,.14);
+    border:1px solid rgba(255,176,32,.5);
+    color:var(--orange);
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:5px 12px;
+    border-radius:999px;
+    z-index:10;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="ambient">
+    <div class="blob blob-amber"></div>
+    <div class="blob blob-pink"></div>
+    <div class="blob blob-cyan"></div>
+  </div>
+  <div class="haze"></div>
+  <div class="fireflies">
+    <span class="firefly"></span><span class="firefly"></span><span class="firefly"></span><span class="firefly"></span>
+    <span class="firefly"></span><span class="firefly"></span><span class="firefly"></span><span class="firefly"></span>
+  </div>
+
+  <div class="concept-tag">Concept Preview — Not Live</div>
+
+  <div class="page">
+
+    <div class="avatar-wrap">
+      <div class="avatar">🎧</div>
+    </div>
+
+    <div class="namelock">
+      <h1>DJ Rojas</h1>
+      <span class="glitch-sub">1s &amp; 2s · Savannah, GA</span>
+    </div>
+
+    <p class="tagline">
+      <b>Doctor of Physical Therapy</b> by day, <b>Voted Best DJ of Savannah 2024 &amp; 2025</b> by night.
+      <span class="flag">🇨🇺</span>
+    </p>
+
+    <!-- CURRENT GIG — single field, swap this card for whatever's next -->
+    <div class="gig-card">
+      <div class="gig-card-inner">
+        <div class="gig-eyebrow"><span class="gig-dot"></span> Up Next</div>
+        <p class="gig-title">Naughty or Nice — House Party</p>
+        <p class="gig-meta">Fri, Dec 5 · Savannah, GA</p>
+        <a href="#" class="gig-cta">Get Tickets →</a>
+      </div>
+    </div>
+
+    <p class="section-label">Residencies</p>
+    <div class="residencies">
+      <div class="res-row">
+        <span class="res-venue">Barrel House South</span>
+        <span class="res-badge badge-pink">Tue &amp; Thu</span>
+      </div>
+      <div class="res-row">
+        <span class="res-venue">Social Club Congress</span>
+        <span class="res-badge badge-purple">Sundays</span>
+      </div>
+    </div>
+
+    <p class="section-label">Listen &amp; Book</p>
+    <div class="links">
+
+      <a href="#" class="link-row">
+        <span class="link-icon icon-mixes">🎚️</span>
+        <span class="link-text">
+          <span class="link-title">Mixes</span>
+          <span class="link-sub">Latest sets &amp; recordings</span>
+        </span>
+        <span class="link-arrow">→</span>
+      </a>
+
+      <a href="https://on.soundcloud.com/ux7PbMz26xuYD8Vt7" class="link-row">
+        <span class="link-icon icon-sc">☁️</span>
+        <span class="link-text">
+          <span class="link-title">SoundCloud</span>
+          <span class="link-sub">Full mix library</span>
+        </span>
+        <span class="link-arrow">→</span>
+      </a>
+
+      <a href="https://facebook.com/DJRojasOnTheBeat" class="link-row">
+        <span class="link-icon icon-book">📅</span>
+        <span class="link-text">
+          <span class="link-title">DJ Services / Bookings</span>
+          <span class="link-sub">Weddings, private &amp; club events</span>
+        </span>
+        <span class="link-arrow">→</span>
+      </a>
+
+      <a href="https://tiktok.com/@rojaspartyof1" class="link-row">
+        <span class="link-icon icon-tiktok">🎵</span>
+        <span class="link-text">
+          <span class="link-title">TikTok</span>
+          <span class="link-sub">@rojaspartyof1</span>
+        </span>
+        <span class="link-arrow">→</span>
+      </a>
+
+    </div>
+
+    <!-- optional PT/DJ aside — flag to Andy as optional before shipping -->
+    <div class="aside">
+      <span class="aside-emoji">🕺</span>
+      <p><b>Full range of motion.</b> PT by day, on the decks by night — ask about the "Range of Motion" flyer.</p>
+    </div>
+
+    <div class="moss-divider" aria-hidden="true">
+      <svg viewBox="0 0 120 26" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#f3f1f7" stroke-width="1">
+        <path d="M2 4 C20 2, 40 8, 60 4 S100 2, 118 6" />
+        <path d="M18 4 C16 10, 14 16, 11 22" stroke-width=".6"/>
+        <path d="M46 5 C44 11, 43 15, 41 20" stroke-width=".6"/>
+        <path d="M78 4 C80 10, 82 15, 85 21" stroke-width=".6"/>
+        <path d="M100 5 C102 10, 103 14, 105 19" stroke-width=".6"/>
+      </svg>
+    </div>
+
+    <footer>
+      made with <span>♥</span> by COCO Systems
+    </footer>
+
+  </div>
+
+</body>
+</html>
