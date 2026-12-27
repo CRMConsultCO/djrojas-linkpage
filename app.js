@@ -58,9 +58,9 @@
   const stage = $('stage'), light = $('light'), L = light.getContext('2d');
   const runner = $('runner'), G1 = stage.getContext('2d'), G2 = runner.getContext('2d');
   let g = G1;   // the canvas being drawn on
-  const INK = '#07161f';
+  const INK = '#041821';
   const MOTION = { ink: INK, dot: '#fff', gauge: '#fff', read: INK, face: 'Anton, Impact, sans-serif', note: 'Archivo, Arial, sans-serif', gold: false };
-  const GOLD = { ink: '#ecd49c', dot: '#0b0a08', gauge: '#f3ecdf', read: '#ecd49c', face: "'Cormorant Garamond', Georgia, serif", note: 'Jost, Arial, sans-serif', gold: true };
+  const GOLD = { ink: '#e3b766', dot: '#0d0a06', gauge: '#fffbf2', read: '#e3b766', face: "'Cormorant Garamond', Georgia, serif", note: 'Jost, Arial, sans-serif', gold: true };
   const bright = ev && ev.theme === 'motion';
   let C = GOLD;
   const still = matchMedia('(prefers-reduced-motion:reduce)'), touch = matchMedia('(pointer:coarse)').matches;
@@ -150,11 +150,13 @@
   // Mirror ball: flat tiles on a turning sphere, each catching a hard light from upper left.
   const noise = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return v - Math.floor(v); };
   const SHADES = 64, shades = f => Array.from({ length: SHADES + 1 }, (_, i) => `rgb(${f(i / SHADES).map(Math.round)})`);
+  // Step through a row of colors, 0 to 1.
+  const blend = (v, row) => { const p = Math.min(v, .999) * (row.length - 1), i = Math.floor(p); return row[i].map((c, k) => c + (row[i + 1][k] - c) * (p - i)); };
   const PAINT = {
-    gold: shades(v => { const b = Math.pow(v, 1.25); return b < .6 ? [34 + 278 * b, 23 + 222 * b, 10 + 126 * b] : [201 + 135 * (b - .6), 156 + 235 * (b - .6), 86 + 380 * (b - .6)]; }),   // deep bronze to near white
-    violet: shades(v => [90 + 130 * v, 45 + 165 * v, 190 + 65 * v]),
-    lime: shades(v => [110 + 90 * v, 170 + 80 * v, 70 + 60 * v]),
-    silver: shades(v => [22 + 228 * v, 46 + 208 * v, 64 + 191 * v])
+    gold: shades(v => blend(v ** 1.15, [[33,23,4], [140,97,15], [227,183,102], [255,251,242]])),   // the four golds of the palette, dark to light
+    violet: shades(v => blend(v, [[74,15,140], [160,102,227], [248,242,255]])),
+    lime: shades(v => blend(v, [[70,140,15], [156,227,102], [248,255,242]])),
+    silver: shades(v => blend(v, [[4,24,33], [111,131,140], [242,251,255]]))
   };
   const grids = {};
   const grid = rows => grids[rows] ||= Array.from({ length: rows }, (_, i) => {
@@ -162,7 +164,7 @@
     return { y0: Math.sin(a0), c0: Math.cos(a0), y1: Math.sin(a1), c1: Math.cos(a1), ym: Math.sin(am), cm: Math.cos(am), st: TAU / n, f: Array.from({ length: n }, (_, j) => noise(i, j)) };
   });
   function ball(cx, cy, r, rows = 13) {
-    g.fillStyle = C.gold ? '#0b0a08' : INK; g.beginPath(); g.arc(cx, cy, r * 1.03, 0, TAU); g.fill();
+    g.fillStyle = C.gold ? '#0d0a06' : INK; g.beginPath(); g.arc(cx, cy, r * 1.03, 0, TAU); g.fill();
     for (const w of grid(rows)) for (let j = 0; j < w.f.length; j++) {
       const b0 = j * w.st + spin, bm = b0 + w.st * .45, nz = Math.cos(bm) * w.cm;
       if (nz < .06) continue;
@@ -181,7 +183,7 @@
       const a = (s.a + spin * .55) % TAU, x = LW * (.5 + Math.sin(a) * .85), edge = Math.cos(a);
       if (edge < 0) continue;
       L.save(); L.translate(x, s.y * LH); L.rotate(Math.sin(a) * .5);
-      L.fillStyle = `rgba(236,205,140,${.05 + .11 * edge * s.t})`;
+      L.fillStyle = `rgba(227,183,102,${.05 + .11 * edge * s.t})`;
       const w = 11 * s.z * (1 + Math.abs(Math.sin(a)) * 1.4), h = 11 * s.z;
       L.fillRect(-w / 2, -h / 2, w, h); L.restore();
     }
@@ -199,11 +201,11 @@
   function goldBall() {
     const r = br, cx = bx, cy = by, m = r * 1.1;
     g = G1; C = GOLD; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(cx - m, 0, m * 2, cy + m);   // just the ball and its cord
-    g.strokeStyle = '#8a7044'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, cy - r); g.stroke();
-    g.fillStyle = '#c9a564'; g.fillRect(cx - r * .09, cy - r * 1.07, r * .18, r * .1);
+    g.strokeStyle = '#8c610f'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, cy - r); g.stroke();
+    g.fillStyle = '#e3b766'; g.fillRect(cx - r * .09, cy - r * 1.07, r * .18, r * .1);
     ball(cx, cy, r, 21);
     // Star glints where tiles catch the light.
-    g.fillStyle = '#fffaf0';
+    g.fillStyle = '#fffbf2';
     [[-.42, -.5, .9], [.3, -.28, 1.9], [-.12, .22, 3.1]].forEach(([x, y, o]) => {
       const k = Math.pow(Math.max(0, Math.sin(spin * 2.2 + o * 2)), 5) * r * .24; if (k < 2) return;
       const X = cx + x * r, Y = cy + y * r, t = k * .07;
@@ -214,9 +216,9 @@
     const w = runner.clientWidth, h = runner.clientHeight; if (!w) return;
     g = G2; C = bright ? MOTION : GOLD; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h);
     const ground = h * .93, s = Math.min(h * .76, w * .84);
-    const tones = bright ? ['#5f9fe2', '#6283dc', '#6263d6', '#6040cb'] : ['#2b2110', '#413218', '#5b4722', '#7d6331'];
+    const tones = bright ? ['#6097d1', '#596ebc', '#5243a6', '#4c1b92'] : ['#211704', '#362506', '#573c0a', '#8c610f'];
     const x1 = w * (w < 420 ? .56 : .62), x0 = w * .13;
-    g.fillStyle = bright ? INK : '#c9a564'; g.fillRect(0, ground + s * .014, w, bright ? 3 : 1);
+    g.fillStyle = bright ? INK : '#e3b766'; g.fillRect(0, ground + s * .014, w, bright ? 3 : 1);
     tones.forEach((t, i) => figure(phase - (4 - i) * .09, i / 4, x0 + (x1 - x0) * i / 4, ground, s, t));
     figure(phase, 1, x1, ground, s, C.ink, true);
     g = G1; C = GOLD;
