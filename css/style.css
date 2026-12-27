@@ -1,5 +1,11 @@
 /* Black and gold: the everyday look. Built on his first mockup: italic serif name, gold hairlines, club footage. */
-:root{color-scheme:dark;--black:#0b0a08;--ivory:#f3ecdf;--gold:#c9a564;--bright:#ecd49c;--soft:#b3a893;--hair:#4a3c23}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-display:swap;src:url(../fonts/cormorant-600.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:italic;font-display:swap;src:url(../fonts/cormorant-600-italic.woff2) format('woff2')}
+@font-face{font-family:Jost;font-weight:100 900;font-display:swap;src:url(../fonts/jost.woff2) format('woff2')}
+@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;src:url(../fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:Anton;font-display:swap;src:url(../fonts/anton.woff2) format('woff2')}
+:root{color-scheme:dark;--black:#0b0a08;--ivory:#f3ecdf;--gold:#c9a564;--bright:#ecd49c;--soft:#b3a893;--hair:#4a3c23;--bar:0px}
+.previewing{--bar:36px}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--black)}
 body{margin:0;background:var(--black);color:var(--ivory);font:17px/1.55 Jost,'Century Gothic',Arial,sans-serif;overflow-x:clip}
@@ -8,22 +14,32 @@ ul{list-style:none}
 h1,h2,h3,.big{font-family:'Cormorant Garamond',Garamond,Georgia,serif;font-weight:600;line-height:1.05}
 h2{font-size:clamp(42px,7vw,68px);color:var(--bright)}
 a{color:inherit}
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 a:focus-visible,button:focus-visible{outline:2px solid var(--bright);outline-offset:4px}
 [hidden]{display:none!important}
 .band{padding:clamp(52px,8vw,104px) max(5vw,22px)}
 .in{position:relative;z-index:2;max-width:1040px;margin:auto}
-#light{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#light{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
 
-.tag{position:relative;z-index:3;text-align:center;padding:7px 16px;font-size:14px;color:var(--soft)}
+.tag{display:none;position:relative;z-index:3;height:var(--bar);line-height:36px;text-align:center;white-space:nowrap;overflow:hidden;font-size:14px;color:var(--soft)}
+.previewing .tag{display:block}
 
-.hero{position:relative;height:calc(100svh - 36px);min-height:580px;max-height:1000px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;background:linear-gradient(#0b0a0800 45%,#0b0a08 96%),linear-gradient(90deg,#0b0a08,#0b0a0833 30%,#0b0a0833 70%,#0b0a08),url(../img/crowd.jpg) 50% 22%/cover}
+.hero{position:relative;height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));min-height:580px;max-height:1000px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;background:linear-gradient(#0b0a0800 42%,#0b0a08b8 64%,#0b0a08 94%),linear-gradient(90deg,#0b0a08,#0b0a0833 30%,#0b0a0833 70%,#0b0a08),url(../img/crowd.jpg) 50% 22%/cover}
+/* The glow sits behind the ball, with fine grain in it. app.js sets --cy and --r. */
+.glow,.glow::after{position:absolute;inset:0}
+.glow{background:radial-gradient(circle calc(var(--r,150px)*2.3) at 50% var(--cy,34%),rgba(214,168,88,.34) 35%,rgba(214,168,88,0))}
+.glow::after{content:'';background:url(../img/grain.svg);opacity:.15;-webkit-mask:radial-gradient(circle calc(var(--r,150px)*2.4) at 50% var(--cy,34%),#000 30%,transparent);mask:radial-gradient(circle calc(var(--r,150px)*2.4) at 50% var(--cy,34%),#000 30%,transparent)}
+.follow{position:absolute;top:-320px;left:-320px;width:640px;height:640px;background:radial-gradient(closest-side,rgba(236,212,156,.2),rgba(214,168,88,.07) 50%,transparent);opacity:0;transition:opacity .4s;pointer-events:none}
+.follow.on{opacity:1}
 #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #stage:active{cursor:grabbing}
 .hero h1{position:relative;font-style:italic;font-size:clamp(76px,21vw,190px);line-height:1.14;letter-spacing:-.02em;color:var(--bright);pointer-events:none}
 .who{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 22px 30px}
 .who p{font-size:18px;max-width:34ch;text-wrap:balance}
+.flag{display:flex;align-items:center;gap:9px}
+.who .flag{font-size:16px;color:var(--soft);margin-top:-6px}
+.flag svg{width:30px;height:15px}
 .who button{height:44px;padding:0 20px;border:0;background:none;color:var(--soft);font:inherit;font-size:15px;cursor:pointer}
-.who button:hover{color:var(--bright)}
 
 .next #upcoming{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));border:1px solid var(--gold);outline:1px solid var(--hair);outline-offset:7px;background:#0b0a08}
 .pic{position:relative;min-height:clamp(300px,44vw,560px);background:radial-gradient(circle at 60% 45%,#33270f,#0b0a08 72%)}
@@ -33,14 +49,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--bright);outline-off
 .line{font-size:19px;margin-top:12px;max-width:34ch}
 .when{display:flex;flex-wrap:wrap;gap:2px 22px;margin:20px 0;padding:14px 0;border-block:1px solid var(--hair);font-size:26px;color:var(--bright)}
 .bill{display:flex;flex-wrap:wrap;gap:8px 26px}
-.bill a{display:block;text-decoration:none;font-size:15px;color:var(--soft);padding:3px 0}
+.bill a{display:block;min-height:44px;text-decoration:none;font-size:15px;color:var(--soft);padding:3px 0}
 .bill b{display:block;font-size:25px;font-weight:600;color:var(--ivory)}
-.bill a:hover b{color:var(--bright)}
 .door{margin:18px 0 22px;color:var(--soft)}
+.extra{margin:-10px 0 22px}
+.said:not(:empty){margin-top:12px}
+.copy{width:100%;height:190px;margin-top:10px;padding:12px;border:1px solid currentColor;border-radius:0;background:none;color:inherit;font-family:inherit;font-size:16px;line-height:1.5}
 .go{display:flex;flex-wrap:wrap;gap:12px}
-.go a{flex:1 1 150px;display:grid;place-items:center;text-align:center;min-height:52px;padding:8px 16px;border:1px solid var(--gold);color:var(--bright);font-weight:500;text-decoration:none}
-.go a:first-child,.go a:hover{background:var(--gold);color:var(--black)}
-.go a:first-child:hover{background:var(--bright)}
+.go a,.go button{flex:1 1 150px;display:grid;place-items:center;text-align:center;min-height:52px;padding:8px 12px;border:1px solid var(--gold);border-radius:0;background:none;color:var(--bright);font:inherit;font-weight:500;line-height:1.25;text-decoration:none;cursor:pointer}
+.go button{flex-basis:100%}
+@media (max-width:460px){.next .go>*{flex-basis:125px}.next .go button{flex-basis:100%}}
+.go>:first-child{background:var(--gold);color:var(--black)}
 
 /* The event's own look, inside the gold frame. */
 .motion{--sky:#58b5e4;--ink:#07161f;--lime:#a9f36a;--violet:#6434dc;--lilac:#c3b1ff}
@@ -53,28 +72,28 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--bright);outline-off
 @media (max-width:460px){.motion .when{padding:12px;gap:2px 8px}}
 .motion .bill a,.motion .door{color:var(--lilac)}
 .motion .bill b{color:#fff;font-size:27px}
-.motion .bill a:hover b{color:var(--lime)}
-.motion .go a{border:2px solid var(--lime);color:var(--lime);font-weight:600}
-.motion .go a:first-child,.motion .go a:hover{background:var(--lime);color:var(--ink)}
-.motion .go a:first-child:hover{background:#fff;border-color:#fff}
+.motion .go>*{border:2px solid var(--lime);color:var(--lime);font-weight:600}
+.motion .go>:first-child{background:var(--lime);color:var(--ink)}
+.motion :focus-visible{outline-color:var(--lime)}
 
-#after{text-align:center}#after .line{margin:12px auto 24px}#after .go{justify-content:center}#after .go a{flex:0 1 280px}
+#after{text-align:center}#after .line{margin:12px auto 24px;text-wrap:balance}#after .go{justify-content:center}#after .go a{flex:0 1 280px}
 
 .week{padding-top:0}
 .rooms{margin-top:18px;border-bottom:1px solid var(--hair)}
 .rooms a,.links li a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;padding:18px 0;border-top:1px solid var(--hair);text-decoration:none}
 .rooms h3,.links h3{font-size:clamp(28px,4.6vw,40px)}
 .rooms p,.links span{color:var(--gold);font-size:17px}
-.rooms a:hover h3,.links a:hover h3{color:var(--bright);font-style:italic}
 
 .links{padding-top:0}
 .links ul{margin-top:18px;border-bottom:1px solid var(--hair)}
 
-.book{background:linear-gradient(115deg,#b48c47,#e6cb8e 48%,#bd9650);color:#171107}
+.book{position:relative;background:linear-gradient(115deg,#b48c47,#e6cb8e 48%,#bd9650);color:#171107}
+.book::before{content:'';position:absolute;inset:0;background:url(../img/grain-dark.svg);opacity:.15}
+.book :focus-visible{outline-color:#171107}
 .book h2{color:inherit;font-style:italic}
 .book p{font-size:20px;margin:10px 0 24px;max-width:38ch}
 .book .go a{border-color:#171107;color:#171107}
-.book .go a:first-child,.book .go a:hover{background:#171107;color:var(--bright)}
+.book .go>:first-child{background:#171107;color:var(--bright)}
 
 .kin a{display:flex;flex-wrap:wrap;gap:20px 44px;align-items:center;text-decoration:none}
 .kin svg{width:clamp(104px,15vw,160px);flex:none;stroke-width:2.5}
@@ -82,8 +101,28 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--bright);outline-off
 .kin div{flex:1 1 280px}
 .kin h2{font-size:clamp(36px,5.4vw,54px);color:var(--ivory)}
 .kin p{color:var(--soft);margin-top:8px;max-width:46ch}
-.kin a:hover h2{color:var(--bright)}
 footer{color:var(--soft);font-size:15px;padding:0 max(5vw,22px) 40px}
 footer .in{border-top:1px solid var(--hair);padding-top:18px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:center}
-footer a{display:inline-block;padding:6px 0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+footer a{display:inline-block;padding:11px 0}
+
+/* Hover only where there is a mouse, so nothing stays lit after a tap. */
+@media (hover:hover){
+.who button:hover,.kin a:hover h2,.bill a:hover b{color:var(--bright)}
+.go>:hover{background:var(--gold);color:var(--black)}.go>:first-child:hover{background:var(--bright)}
+.rooms a:hover h3,.links a:hover h3{color:var(--bright);font-style:italic}
+.motion .bill a:hover b{color:var(--lime)}
+.motion .go>:hover{background:var(--lime);color:var(--ink)}.motion .go>:first-child:hover{background:#fff;border-color:#fff}
+.book .go>:hover{background:#171107;color:var(--bright)}
+}
+
+/* Pressed: changes at once, then eases back. app.js adds .down the moment a finger lands. */
+.go>*,.who button,.rooms a,.links li a,.bill a,.kin a,footer a{transition:transform .18s,background-color .18s,color .18s,opacity .18s}
+.down{transition-duration:0s!important}
+.go>.down{transform:scale(.97);background:var(--bright);color:var(--black)}
+.motion .go>.down{background:#fff;border-color:#fff;color:var(--ink)}
+.book .go>.down{background:#3a2c12;color:var(--bright)}
+.rooms a.down,.links li a.down{background:#2a2112;transform:translateX(5px)}
+.rooms a.down h3,.links a.down h3,.kin a.down h2,.bill a.down b,.who button.down,footer a.down{color:var(--bright)}
+.kin a.down,.bill a.down,.who button.down,footer a.down{opacity:.75}
+.motion .bill a.down b{color:var(--lime)}
+@media (prefers-reduced-motion:reduce){.go>.down,.rooms a.down,.links li a.down{transform:none}.follow{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}

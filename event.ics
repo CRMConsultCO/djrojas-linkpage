@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//COCO Systems//DJ Rojas//EN
+BEGIN:VEVENT
+UID:20270110T020000Z@djrojas
+DTSTAMP:20270110T020000Z
+DTSTART:20270110T020000Z
+DTEND:20270110T080000Z
+SUMMARY:Range of Motion 02 with DJ Rojas
+LOCATION:SEED Eco Lounge\, 313 W Congress St\, Savannah\, GA
+DESCRIPTION:Don’t just stand there. House and tech house on the Seed pat
+ io\, hosted by Rojas. No ticket. Just Seed’s cover at the door.
+END:VEVENT
+END:VCALENDAR

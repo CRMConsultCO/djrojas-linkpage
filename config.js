@@ -1,6 +1,11 @@
 // Preview copy of the page content.
 window.SITE = {
   "preview": true,
+
+  // FINAL ADDRESS: the page link used in the group chat message, such as "https://example.com/".
+  // Blank means "whatever address the page is open at". Also change the marked spot in index.html.
+  "address": "",
+
   "event": {
     "on": true,
     "theme": "motion",
@@ -11,6 +16,11 @@ window.SITE = {
     "spot": "Seed patio",
     "door": "No ticket. Just Seed’s cover at the door.",
     "venue": "SEED Eco Lounge, 313 W Congress St, Savannah, GA",
+    // Optional. A blank one stays hidden on the card and in the group chat message.
+    "coverPrice": "",
+    "lastEntry": "",
+    "wayHome": "",
+
     "flyer": "https://www.instagram.com/championmuhsin/p/DhVnXnLhtwx/",
     "lineup": [
       [

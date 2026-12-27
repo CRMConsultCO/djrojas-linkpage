@@ -4,26 +4,45 @@
 <meta charset="UTF-8">
 <title>DJ Rojas | Link Page</title>
 <meta name="robots" content="noindex"><!-- preview only: remove when live -->
+<meta property="og:type" content="website">
 <meta property="og:title" content="DJ Rojas">
 <meta property="og:description" content="Next event, weekly residencies, mixes, and booking.">
+<!-- FINAL ADDRESS: when the page moves, change the start of these three links to the new address. They must be full links. -->
+<meta property="og:url" content="https://crmconsultco.github.io/djrojas-linkpage/">
+<meta property="og:image" content="https://crmconsultco.github.io/djrojas-linkpage/img/share.jpg">
+<meta name="twitter:image" content="https://crmconsultco.github.io/djrojas-linkpage/img/share.jpg">
+<!-- end FINAL ADDRESS -->
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A gold mirror ball over the name DJ Rojas, Savannah, GA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DJ Rojas">
+<meta name="twitter:description" content="Next event, weekly residencies, mixes, and booking.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="DJ Rojas, Savannah, GA. Next event, weekly residencies, mixes, and booking.">
 <meta name="theme-color" content="#0b0a08">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Jost:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=2">
-<script src="config.js?v=2"></script>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/cormorant-600-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=3">
+<script src="config.js?v=3"></script>
+<script>if (SITE.preview) document.documentElement.classList.add('previewing');</script>
 </head>
 <body>
 
-<p class="tag" id="preview" hidden>Concept preview by COCO Systems. Not live.</p>
+<p class="tag">Concept preview by COCO Systems. Not live.</p>
 
 <header class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="follow" id="follow" aria-hidden="true"></div>
   <canvas id="stage" role="img" aria-label="A turning mirror ball. Drag sideways to move it."></canvas>
   <h1>DJ Rojas</h1>
   <div class="who">
-    <p>Doctor of Physical Therapy. Voted Best DJ of Savannah, 2024 and 2025. 🇨🇺</p>
+    <p>Doctor of Physical Therapy. Voted Best DJ of Savannah, 2024 and 2025.</p>
+    <p class="flag"><svg viewBox="0 0 60 30" aria-hidden="true"><path fill="#fff" d="M0 0h60v30H0z"/><path fill="#002a8f" d="M0 0h60v6H0zM0 12h60v6H0zM0 24h60v6H0z"/><path fill="#cb1515" d="M0 0l26 15L0 30z"/><path fill="#fff" d="M8.7 9.7l1.2 3.7h3.8l-3.1 2.2 1.2 3.7-3.1-2.3-3.2 2.3 1.2-3.7-3-2.2h3.8z"/></svg>Cuba</p>
     <button id="hold" type="button">Pause</button>
   </div>
 </header>
@@ -38,7 +57,10 @@
         <p class="when big" id="ev-when"></p>
         <ul class="bill" id="ev-bill"></ul>
         <p class="door" id="ev-door"></p>
+        <ul class="extra" id="ev-extra" hidden></ul>
         <div class="go" id="ev-go"></div>
+        <p class="said" id="said" role="status"></p>
+        <textarea class="copy" id="copy" aria-label="Message to copy" readonly hidden></textarea>
       </div>
     </div>
     <div class="in" id="after">
@@ -83,6 +105,7 @@
 <footer><div class="in"><span><a href="https://www.instagram.com/djrojas36/">@djrojas36</a>, Savannah, GA</span><span>Built by COCO Systems</span></div></footer>
 
 <canvas id="light" aria-hidden="true"></canvas>
-<script src="app.js?v=2"></script>
+<script src="ics.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -5,24 +5,49 @@
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const web = u => /^https:\/\//.test(u) ? u : '#';   // only secure web links
   const S = SITE, ev = S.event && S.event.on !== false ? S.event : null;
-  // Event times are written as Savannah wall-clock time, such as 2027-01-09T21:00.
-  const ET = 'America/New_York';
-  const ms = local => {
-    const t = Date.parse(local + 'Z'), p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ET, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(t).map(x => [x.type, +x.value]));
-    return t + (t - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute));
-  };
+  // eventMs and makeIcs come from ics.js.
   const say = (local, o) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(Date.parse(local + 'Z'));
   const clock = l => say(l, { hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s/g, '');
-  if (ev && Date.now() < ms(ev.ends)) {
+  if (ev && Date.now() < eventMs(ev.ends)) {
     $('upcoming').hidden = false; $('after').hidden = true;
     $('upcoming').classList.toggle('motion', ev.theme === 'motion');
     $('ev-title').textContent = ev.title; $('ev-line').textContent = ev.line;
-    $('ev-when').append(...[say(ev.starts, { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''), clock(ev.starts) + '–' + clock(ev.ends), ev.spot].map(w => el('span', { textContent: w })));
+    const date = say(ev.starts, { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''), hours = clock(ev.starts) + '–' + clock(ev.ends);
+    $('ev-when').append(...[date, hours, ev.spot].map(w => el('span', { textContent: w })));
     $('ev-bill').append(...ev.lineup.map(([n, h]) => el('li', {}, el('a', { href: 'https://www.instagram.com/' + encodeURIComponent(h) + '/' }, el('b', { className: 'big', textContent: n }), '@' + h))));
     $('ev-door').textContent = ev.door + ' ' + ev.venue + '.';
-    const utc = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), q = encodeURIComponent;
+    // Optional details: only the ones that are filled in.
+    const extra = [['Cover', ev.coverPrice], ['Last entry', ev.lastEntry], ['Way home', ev.wayHome]].filter(([, v]) => String(v ?? '').trim()).map(([k, v]) => `${k}: ${String(v).trim()}`);
+    $('ev-extra').append(...extra.map(t => el('li', { textContent: t }))); $('ev-extra').hidden = !extra.length;
+
+    const link = web(S.address) !== '#' ? S.address : location.origin + location.pathname;
+    const message = [ev.title, `${date}, ${hours}`, ev.venue, ev.lineup.map(p => p[0]).join(', '), ev.door, ...extra, '', link].join('\n');
+    const tell = t => { $('said').textContent = ''; requestAnimationFrame(() => $('said').textContent = t); };
+    // Copy, with an older method for in-app browsers that block the newer one.
+    const copy = async text => {
+      try { await navigator.clipboard.writeText(text); return true; } catch {}
+      const box = $('copy'), from = document.activeElement; box.value = text; box.hidden = false; box.select(); box.setSelectionRange(0, text.length);
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      if (ok) { box.hidden = true; from?.focus({ preventScroll: true }); }
+      return ok;   // if both fail, the message stays on screen to copy by hand
+    };
+    const send = async () => {
+      if (navigator.share) try { await navigator.share({ text: message }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      tell(await copy(message) ? 'Copied. Paste it in the group chat.' : 'Press and hold the message to copy it.');
+    };
+
+    // iPhone calendar. event.ics is used when it matches the settings above, and a fresh copy is built when it doesn't.
+    const file = makeIcs(ev), utc = d => new Date(eventMs(d)).toISOString().replace(/[-:]|\.\d+/g, ''), q = encodeURIComponent;
+    const ics = el('a', { textContent: 'iPhone calendar', href: URL.createObjectURL(new Blob([file], { type: 'text/calendar' })), download: 'dj-rojas-event.ics' });
+    fetch('event.ics').then(r => r.ok ? r.text() : '').then(t => { if (t === file) { ics.href = 'event.ics'; ics.removeAttribute('download'); } }).catch(() => {});
+    ics.addEventListener('click', e => {
+      if (!/Instagram|FBAN|FBAV/.test(navigator.userAgent)) return;   // in-app browsers don't open calendar files
+      e.preventDefault(); tell('Instagram can’t open calendar files. Open this page in your browser from the ••• menu, or use Google Calendar.');
+    });
     $('ev-go').append(
-      el('a', { textContent: 'Add to calendar', href: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(ev.title + ' with DJ Rojas')}&dates=${utc(ms(ev.starts))}/${utc(ms(ev.ends))}&location=${q(ev.venue)}&details=${q(ev.line + ' ' + ev.door)}` }),
+      el('button', { type: 'button', textContent: 'Send to the group chat', onclick: send }),
+      el('a', { textContent: 'Google Calendar', href: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(ev.title + ' with DJ Rojas')}&dates=${utc(ev.starts)}/${utc(ev.ends)}&location=${q(ev.venue)}&details=${q(ev.line + ' ' + ev.door)}` }),
+      ics,
       el('a', { textContent: 'Get directions', href: 'https://www.google.com/maps/search/?api=1&query=' + q(ev.venue) }),
       el('a', { textContent: 'See the flyer', href: web(ev.flyer) }));
   }
@@ -38,16 +63,19 @@
   const GOLD = { ink: '#ecd49c', dot: '#0b0a08', gauge: '#f3ecdf', read: '#ecd49c', face: "'Cormorant Garamond', Georgia, serif", note: 'Jost, Arial, sans-serif', gold: true };
   const bright = ev && ev.theme === 'motion';
   let C = GOLD;
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let W, H, D, LW, LH, phase = .12, playing = !calm, drag = null, spin = 0, last = 0, seen = true, runSeen = true;
+  const still = matchMedia('(prefers-reduced-motion:reduce)'), touch = matchMedia('(pointer:coarse)').matches;
+  let W, H, D, LW, LH, phase = .12, playing = !still.matches, drag = null, spin = 0, last = 0, frame = 0, seen = true, runSeen = false;
 
+  // Only resize when something really changed: clearing a canvas is costly, and phones resize the window while scrolling.
+  const fitTo = (c, w, h) => { w = Math.round(w); h = Math.round(h); if (c.width === w && c.height === h) return false; c.width = w; c.height = h; return true; };
   function size() {
     D = Math.min(devicePixelRatio || 1, 2);
     W = stage.clientWidth; H = stage.clientHeight;
-    stage.width = W * D; stage.height = H * D;
-    runner.width = runner.clientWidth * D; runner.height = runner.clientHeight * D;
-    LW = light.width = innerWidth; LH = light.height = innerHeight;
-    paint(true);
+    const a = fitTo(stage, W * D, H * D), b = fitTo(runner, runner.clientWidth * D, runner.clientHeight * D), c = fitTo(light, light.clientWidth, light.clientHeight);
+    LW = light.width; LH = light.height;
+    if (a) { place(); goldBall(); }
+    if (b) eventRunner();
+    if (c) throwLight();
   }
 
   // One leg of a running stride. Angles in degrees: hip from vertical (forward is positive), knee bend.
@@ -121,28 +149,27 @@
 
   // Mirror ball: flat tiles on a turning sphere, each catching a hard light from upper left.
   const noise = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return v - Math.floor(v); };
+  const SHADES = 64, shades = f => Array.from({ length: SHADES + 1 }, (_, i) => `rgb(${f(i / SHADES).map(Math.round)})`);
+  const PAINT = {
+    gold: shades(v => { const b = Math.pow(v, 1.25); return b < .6 ? [34 + 278 * b, 23 + 222 * b, 10 + 126 * b] : [201 + 135 * (b - .6), 156 + 235 * (b - .6), 86 + 380 * (b - .6)]; }),   // deep bronze to near white
+    violet: shades(v => [90 + 130 * v, 45 + 165 * v, 190 + 65 * v]),
+    lime: shades(v => [110 + 90 * v, 170 + 80 * v, 70 + 60 * v]),
+    silver: shades(v => [22 + 228 * v, 46 + 208 * v, 64 + 191 * v])
+  };
+  const grids = {};
+  const grid = rows => grids[rows] ||= Array.from({ length: rows }, (_, i) => {
+    const a0 = -Math.PI / 2 + Math.PI * i / rows, a1 = a0 + Math.PI / rows * .9, am = (a0 + a1) / 2, n = Math.max(5, Math.round(rows * 2 * Math.cos(am)));
+    return { y0: Math.sin(a0), c0: Math.cos(a0), y1: Math.sin(a1), c1: Math.cos(a1), ym: Math.sin(am), cm: Math.cos(am), st: TAU / n, f: Array.from({ length: n }, (_, j) => noise(i, j)) };
+  });
   function ball(cx, cy, r, rows = 13) {
     g.fillStyle = C.gold ? '#0b0a08' : INK; g.beginPath(); g.arc(cx, cy, r * 1.03, 0, TAU); g.fill();
-    for (let i = 0; i < rows; i++) {
-      const a0 = -Math.PI / 2 + Math.PI * i / rows, a1 = a0 + Math.PI / rows * .9, am = (a0 + a1) / 2;
-      const n = Math.max(5, Math.round(rows * 2 * Math.cos(am))), st = TAU / n;
-      for (let j = 0; j < n; j++) {
-        const b0 = j * st + spin, bm = b0 + st * .45;
-        if (Math.cos(bm) * Math.cos(am) < .06) continue;
-        const nx = Math.sin(bm) * Math.cos(am), ny = Math.sin(am), nz = Math.cos(bm) * Math.cos(am);
-        const lit = Math.max(0, -.55 * nx - .6 * ny + .58 * nz), f = noise(i, j);
-        const flash = Math.pow(Math.max(0, Math.sin(spin * 5 + f * TAU)), 6);
-        const v = Math.min(1, lit * .62 + f * .2 + flash * .55);
-        if (C.gold) {   // deep bronze through gold to near white
-          const b = Math.pow(v, 1.25);
-          g.fillStyle = b < .6 ? `rgb(${34 + 278 * b},${23 + 222 * b},${10 + 126 * b})` : `rgb(${201 + 135 * (b - .6)},${156 + 235 * (b - .6)},${86 + 380 * (b - .6)})`;
-        } else if (f < .12) g.fillStyle = `rgb(${90 + 130 * v},${45 + 165 * v},${190 + 65 * v})`;
-        else g.fillStyle = f > .9 ? `rgb(${110 + 90 * v},${170 + 80 * v},${70 + 60 * v})` : `rgb(${22 + 228 * v},${46 + 208 * v},${64 + 191 * v})`;
-        g.beginPath();
-        [[a0, b0], [a0, b0 + st * .9], [a1, b0 + st * .9], [a1, b0]].forEach(([a, b], q) =>
-          g[q ? 'lineTo' : 'moveTo'](cx + r * Math.sin(b) * Math.cos(a), cy + r * Math.sin(a)));
-        g.fill();
-      }
+    for (const w of grid(rows)) for (let j = 0; j < w.f.length; j++) {
+      const b0 = j * w.st + spin, bm = b0 + w.st * .45, nz = Math.cos(bm) * w.cm;
+      if (nz < .06) continue;
+      const f = w.f[j], lit = Math.max(0, -.55 * Math.sin(bm) * w.cm - .6 * w.ym + .58 * nz), wave = Math.max(0, Math.sin(spin * 5 + f * TAU));
+      const v = Math.min(1, lit * .62 + f * .2 + wave ** 6 * .55), x0 = r * Math.sin(b0), x1 = r * Math.sin(b0 + w.st * .9);
+      g.fillStyle = (C.gold ? PAINT.gold : f < .12 ? PAINT.violet : f > .9 ? PAINT.lime : PAINT.silver)[Math.round(v * SHADES)];
+      g.beginPath(); g.moveTo(cx + x0 * w.c0, cy + r * w.y0); g.lineTo(cx + x1 * w.c0, cy + r * w.y0); g.lineTo(cx + x1 * w.c1, cy + r * w.y1); g.lineTo(cx + x0 * w.c1, cy + r * w.y1); g.fill();
     }
   }
 
@@ -160,13 +187,18 @@
     }
   }
 
-  const who = document.querySelector('.who'), name = document.querySelector('.hero h1');
-  // Black and gold: one large ball on a cord, over the name.
+  const hero = document.querySelector('.hero'), name = hero.querySelector('h1');
+  // Black and gold: one large ball on a cord, over the name. The glow behind it is CSS, so it never needs redrawing.
+  let bx, by, br;
+  function place() {
+    const room = name.offsetTop;
+    br = Math.min(W * .37, room * .39, 250); bx = W / 2; by = room - br - Math.max(14, room * .06);
+    hero.style.setProperty('--r', br + 'px'); hero.style.setProperty('--cy', by + 'px');
+    g = G1; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+  }
   function goldBall() {
-    const room = name.offsetTop, r = Math.min(W * .37, room * .39, 250), cx = W / 2, cy = room - r - Math.max(14, room * .06);
-    const glow = g.createRadialGradient(cx, cy, r * .8, cx, cy, r * 2.3);
-    glow.addColorStop(0, 'rgba(214,168,88,.34)'); glow.addColorStop(1, 'rgba(214,168,88,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    const r = br, cx = bx, cy = by, m = r * 1.1;
+    g = G1; C = GOLD; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(cx - m, 0, m * 2, cy + m);   // just the ball and its cord
     g.strokeStyle = '#8a7044'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, cy - r); g.stroke();
     g.fillStyle = '#c9a564'; g.fillRect(cx - r * .09, cy - r * 1.07, r * .18, r * .1);
     ball(cx, cy, r, 21);
@@ -190,42 +222,67 @@
     g = G1; C = GOLD;
   }
 
-  function paint(all) {
-    if (!W) return;
-    if (seen || all) { g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); goldBall(); }
-    if (runSeen || all) eventRunner();
+  function paint() {
+    if (seen) goldBall();
+    if (runSeen) eventRunner();
     throwLight();
   }
 
+  // Touch screens draw 30 times a second, which leaves room for smooth scrolling. Nothing runs while paused or hidden.
   function tick(t) {
-    const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-    if (playing && !document.hidden) {
-      spin += dt * .5;
-      if (!drag) phase += dt * .62;
-      paint();
-    }
-    requestAnimationFrame(tick);
+    frame = 0;
+    if (!playing || document.hidden) return;
+    frame = requestAnimationFrame(tick);
+    const gap = t - last; if (touch && !drag && gap < 30) return;
+    const dt = Math.min(.05, gap / 1000); last = t;
+    if (!drag) { spin += dt * .5; phase += dt * .62; }
+    paint();
   }
+  const go = () => { if (!frame && playing && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+  document.addEventListener('visibilitychange', go);
 
+  let queued = 0;
   stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: phase, s: spin }; stage.setPointerCapture(e.pointerId); });
   stage.addEventListener('pointermove', e => {
     if (!drag) return;
     const d = (e.clientX - drag.x) / Math.min(W, 700);
-    phase = drag.p + d * 1.6; spin = drag.s + d * 3; paint();
+    phase = drag.p + d * 1.6; spin = drag.s + d * 3;
+    if (!playing && !queued) queued = requestAnimationFrame(() => { queued = 0; paint(); });
   });
   for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, () => drag = null);
 
   const label = () => $('hold').textContent = playing ? 'Pause' : 'Move';
-  $('hold').addEventListener('click', () => { playing = !playing; label(); });
+  $('hold').addEventListener('click', () => { playing = !playing; label(); go(); });
+  still.addEventListener?.('change', () => { playing = !still.matches; label(); go(); });
   label();
 
-  const view = new IntersectionObserver(e => seen = e[0].isIntersecting); view.observe(stage);
-  const view2 = new IntersectionObserver(e => runSeen = e[0].isIntersecting); view2.observe(runner);
+  // Desktop mouse only: a soft light that follows the pointer across the hero.
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const f = $('follow'); let x = 0, y = 0, wait = 0;
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || still.matches) { f.classList.remove('on'); return; }
+      const box = hero.getBoundingClientRect(); x = e.clientX - box.left; y = e.clientY - box.top;
+      if (!wait) wait = requestAnimationFrame(() => { wait = 0; f.style.transform = `translate(${x}px,${y}px)`; f.classList.add('on'); });
+    });
+    hero.addEventListener('pointerleave', () => f.classList.remove('on'));
+  }
 
-  $('preview').hidden = !S.preview;
+  // Press feedback the instant a finger lands. :active alone waits to see if it's a scroll.
+  let held = null;
+  const drop = () => { if (held) { const h = held; held = null; setTimeout(() => h.classList.remove('down'), 90); } };
+  addEventListener('pointerdown', e => { const t = e.target.closest?.('a,button'); if (t) { drop(); held = t; t.classList.add('down'); } }, { passive: true });
+  for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, drop);
 
-  const fit = new ResizeObserver(size); fit.observe(stage);
-  addEventListener('resize', size);
-  document.fonts?.ready.then(() => paint(true));
-  size(); requestAnimationFrame(tick);
+  // Draw only what is on screen.
+  const eye = new IntersectionObserver(all => all.forEach(e => {
+    if (e.target === stage) seen = e.isIntersecting; else runSeen = e.isIntersecting;
+    if (e.isIntersecting && !playing) paint();
+  }));
+  eye.observe(stage); eye.observe(runner);
+
+  const fit = new ResizeObserver(size); fit.observe(stage); fit.observe(runner);
+  let wide = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; size(); } });
+  document.fonts?.ready.then(() => { place(); goldBall(); eventRunner(); });
+  size(); go();
 }
