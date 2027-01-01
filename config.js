@@ -4,7 +4,7 @@ window.SITE = {
 
   // FINAL ADDRESS: the page link used in the group chat message, such as "https://example.com/".
   // Blank means "whatever address the page is open at". Also change the marked spot in index.html.
-  "address": "",
+  "address": "https://djrojas.pages.dev/",
 
   "event": {
     "on": true,
